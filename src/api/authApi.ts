@@ -5,6 +5,17 @@ export const registerUser = async (data: any) => {
   return response.data;
 };
 
+export const verifyRegistrationOtp = async (data: {
+  email: string;
+  otp: string;
+}) => {
+  const response = await api.post(
+    "/user/verify-registration-otp",
+    data
+  );
+  return response.data;
+};
+
 export const loginUser = async (data: any) => {
   const response = await api.post("/user/login", data);
   return response.data;
