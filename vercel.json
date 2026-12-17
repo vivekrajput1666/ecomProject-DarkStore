@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://ecom-backend-main-ten.vercel.app/api/sitemap.xml"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }
