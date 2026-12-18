@@ -7,6 +7,7 @@ import { getCategories } from "../api/categoryApi";
 import type { Category } from "../api/categoryApi";
 
 import heroImg from "../assets/hero.png";
+import { dummyProducts } from "../data/dummyProducts";
 
 interface Product {
   id: number;
@@ -358,7 +359,13 @@ export default function Home() {
         );
 
         setAllProducts(
-          formattedProducts
+          formattedProducts.length > 0
+            ? formattedProducts
+            : dummyProducts.map((product) => ({
+                ...product,
+                image_url: product.image,
+                category_name: product.category,
+              }))
         );
       } catch (requestError: any) {
         console.error(
@@ -366,11 +373,14 @@ export default function Home() {
           requestError
         );
 
-        setError(
-          requestError.response?.data
-            ?.message ||
-            "Failed to load products."
+        setAllProducts(
+          dummyProducts.map((product) => ({
+            ...product,
+            image_url: product.image,
+            category_name: product.category,
+          }))
         );
+        setError("");
       } finally {
         setLoading(false);
       }

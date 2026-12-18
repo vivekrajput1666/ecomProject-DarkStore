@@ -10,6 +10,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [scrolled, setScrolled] = useState(false);
 
   const [isAuthenticated, setIsAuthenticated] = useState(
     !!localStorage.getItem('token')
@@ -21,9 +22,13 @@ export default function Navbar() {
     };
 
     window.addEventListener('authChange', checkAuth);
+    const checkScroll = () => setScrolled(window.scrollY > 24);
+    checkScroll();
+    window.addEventListener('scroll', checkScroll, { passive: true });
 
     return () => {
       window.removeEventListener('authChange', checkAuth);
+      window.removeEventListener('scroll', checkScroll);
     };
   }, []);
 
@@ -54,237 +59,175 @@ export default function Navbar() {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <>
-      {/* Top announcement bar */}
-      <div className="bg-amber-400 text-black text-xs font-semibold tracking-widest text-center py-2 uppercase">
-        Free shipping on orders over $300 &nbsp;·&nbsp; New arrivals every Friday
-      </div>
-
-      {/* Main navbar */}
-      <nav className="sticky top-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group">
-              <span className="text-amber-400 text-2xl font-black tracking-widest uppercase group-hover:text-amber-300 transition-colors">
-                DARK<span className="text-white">STORE</span>
-              </span>
-            </Link>
-
-            {/* Desktop nav links */}
-            <ul className="hidden md:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className={`text-sm font-medium tracking-widest uppercase transition-colors ${
-                      isActive(link.path)
-                        ? 'text-amber-400'
-                        : 'text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            {/* Right actions */}
-            <div className="flex items-center gap-4">
-
-              {/* Search */}
-              <button
-                onClick={() => setSearchOpen((o) => !o)}
-                aria-label="Search"
-                className="text-zinc-400 hover:text-amber-400 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.8}
-                    d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
-                  />
-                </svg>
-              </button>
-
-              {/* Cart */}
-              <Link
-                to="/cart"
-                aria-label="Cart"
-                className="relative text-zinc-400 hover:text-amber-400 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.8}
-                    d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"
-                  />
-                </svg>
-
-                {totalItems > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-amber-400 text-black text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                    {totalItems > 9 ? '9+' : totalItems}
-                  </span>
-                )}
-              </Link>
-
-              {/* Auth */}
-              {isAuthenticated ? (
-                <div className="hidden md:flex items-center gap-3">
-
-                  <Link
-                    to="/profile"
-                    className="text-xs uppercase tracking-widest text-zinc-400 hover:text-amber-400 transition-colors font-medium"
-                  >
-                    Profile
-                  </Link>
-
-                  <button
-                    onClick={handleLogout}
-                    className="text-xs uppercase tracking-widest text-zinc-400 hover:text-amber-400 transition-colors font-medium"
-                  >
-                    Logout
-                  </button>
-
-                </div>
-              ) : (
+    <nav
+      className={`fixed inset-x-0 top-0 z-50 h-16 transition-colors duration-300 md:h-[72px] ${
+        scrolled
+          ? 'border-b border-white/8 bg-[#0B0B0C]/95'
+          : 'border-b border-transparent bg-transparent'
+      }`}
+    >
+      <div className="mx-auto h-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center">
+          <ul className="hidden items-center gap-7 md:flex">
+            {navLinks.map((link) => (
+              <li key={link.path}>
                 <Link
-                  to="/login"
-                  className="hidden md:block text-xs uppercase tracking-widest font-semibold text-black bg-amber-400 hover:bg-amber-300 transition-colors px-4 py-2 rounded"
+                  to={link.path}
+                  className={`text-xs transition-colors ${
+                    isActive(link.path)
+                      ? 'text-[#FAFAFA]'
+                      : 'text-[#9A9AA2] hover:text-[#FAFAFA]'
+                  }`}
                 >
-                  Sign In
+                  {link.label}
                 </Link>
-              )}
+              </li>
+            ))}
+          </ul>
 
-              {/* Hamburger */}
-              <button
-                className="md:hidden text-zinc-400 hover:text-white transition-colors"
-                onClick={() => setMenuOpen((o) => !o)}
-                aria-label="Menu"
+          <button
+            className="-ml-1 text-[#FAFAFA] md:hidden"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {menuOpen ? (
+                <path strokeLinecap="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeWidth={1.5} d="M3 7h18M3 12h18M3 17h18" />
+              )}
+            </svg>
+          </button>
+
+          <Link
+            to="/"
+            className="justify-self-center text-[15px] font-medium tracking-[0.32em] text-[#FAFAFA] sm:text-base"
+            aria-label="DarkStore home"
+          >
+            DARKSTORE
+          </Link>
+
+          <div className="flex items-center justify-self-end gap-4">
+            <button
+              onClick={() => setSearchOpen((open) => !open)}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              className="text-[#FAFAFA] transition-colors hover:text-[#9A9AA2]"
+            >
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="6.5" strokeWidth={1.5} />
+                <path strokeLinecap="round" strokeWidth={1.5} d="m16 16 4 4" />
+              </svg>
+            </button>
+
+            {isAuthenticated ? (
+              <Link
+                to="/profile"
+                aria-label="Profile"
+                className="hidden text-[#FAFAFA] transition-colors hover:text-[#9A9AA2] md:block"
               >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  {menuOpen ? (
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  ) : (
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  )}
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="3.5" strokeWidth={1.5} />
+                  <path strokeLinecap="round" strokeWidth={1.5} d="M4.5 20c.8-4 3.3-6 7.5-6s6.7 2 7.5 6" />
                 </svg>
-              </button>
-            </div>
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                aria-label="Sign in"
+                className="hidden text-[#FAFAFA] transition-colors hover:text-[#9A9AA2] md:block"
+              >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="3.5" strokeWidth={1.5} />
+                  <path strokeLinecap="round" strokeWidth={1.5} d="M4.5 20c.8-4 3.3-6 7.5-6s6.7 2 7.5 6" />
+                </svg>
+              </Link>
+            )}
+
+            <Link
+              to="/cart"
+              aria-label={`Shopping bag with ${totalItems} items`}
+              className="relative text-[#FAFAFA] transition-colors hover:text-[#9A9AA2]"
+            >
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 8h14l-1 12H6L5 8Zm4 1V6a3 3 0 0 1 6 0v3" />
+              </svg>
+              {totalItems > 0 && (
+                <span className="absolute -right-2 -top-2 min-w-4 text-center text-[9px] leading-4 text-[#FAFAFA]">
+                  {totalItems > 9 ? '9+' : totalItems}
+                </span>
+              )}
+            </Link>
           </div>
         </div>
+      </div>
 
-        {/* Search bar */}
-        {searchOpen && (
-          <div className="border-t border-white/5 bg-[#0d0d0d] px-4 py-3">
-            <form
-              onSubmit={handleSearch}
-              className="max-w-2xl mx-auto flex gap-2"
-            >
-              <input
-                autoFocus
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products…"
-                className="flex-1 bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-sm px-4 py-2 rounded focus:outline-none focus:border-amber-400 transition-colors"
-              />
+      {searchOpen && (
+        <div className="absolute inset-x-0 top-full border-y border-white/8 bg-[#0B0B0C] px-4 py-5">
+          <form onSubmit={handleSearch} className="quiet-container flex items-center gap-4">
+            <input
+              autoFocus
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search"
+              className="quiet-field min-h-12 flex-1 text-base"
+              aria-label="Search products"
+            />
+            <button type="submit" className="quiet-button h-12 px-5">
+              Search
+            </button>
+          </form>
+        </div>
+      )}
 
-              <button
-                type="submit"
-                className="bg-amber-400 hover:bg-amber-300 text-black font-semibold text-sm px-5 py-2 rounded transition-colors"
-              >
-                Search
-              </button>
-            </form>
-          </div>
-        )}
-
-        {/* Mobile menu */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-white/5 bg-[#0d0d0d] px-4 py-4 space-y-3">
-
+      {menuOpen && (
+        <div className="absolute inset-x-0 top-full border-t border-white/8 bg-[#0B0B0C] px-4 py-6 md:hidden">
+          <div className="mx-auto max-w-7xl space-y-5">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
                 onClick={() => setMenuOpen(false)}
-                className={`block text-sm font-medium uppercase tracking-widest py-2 transition-colors ${
-                  isActive(link.path)
-                    ? 'text-amber-400'
-                    : 'text-zinc-400 hover:text-white'
+                className={`block font-heading text-3xl ${
+                  isActive(link.path) ? 'text-[#FAFAFA]' : 'text-[#9A9AA2]'
                 }`}
               >
                 {link.label}
               </Link>
             ))}
-
-            <div className="pt-2 border-t border-white/5">
-
-              {isAuthenticated ? (
-                <div className="flex flex-col gap-3">
-
-                  <Link
-                    to="/profile"
-                    onClick={() => setMenuOpen(false)}
-                    className="text-sm uppercase tracking-widest text-zinc-400 hover:text-amber-400 transition-colors"
-                  >
-                    Profile
-                  </Link>
-
-                  <button
-                    onClick={() => {
-                      handleLogout();
-                      setMenuOpen(false);
-                    }}
-                    className="text-left text-sm uppercase tracking-widest text-zinc-400 hover:text-amber-400 transition-colors"
-                  >
-                    Logout
-                  </button>
-
-                </div>
-              ) : (
+            {isAuthenticated ? (
+              <div className="flex gap-6 border-t border-white/8 pt-5">
                 <Link
-                  to="/login"
+                  to="/profile"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-block text-sm uppercase tracking-widest font-semibold text-black bg-amber-400 hover:bg-amber-300 px-4 py-2 rounded transition-colors"
+                  className="quiet-label hover:text-[#FAFAFA]"
                 >
-                  Sign In
+                  Profile
                 </Link>
-              )}
-
-            </div>
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setMenuOpen(false);
+                  }}
+                  className="quiet-label hover:text-[#FAFAFA]"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="quiet-label block border-t border-white/8 pt-5"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
-        )}
-      </nav>
-    </>
+        </div>
+      )}
+    </nav>
   );
 }

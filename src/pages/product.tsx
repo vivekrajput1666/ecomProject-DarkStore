@@ -6,6 +6,7 @@ import { getCategories } from '../api/categoryApi';
 import { getImagesByProductId } from '../api/productImgApi';
 import type { Category } from '../api/categoryApi';
 import type { Product } from '../components/services/productService';
+import { dummyProducts } from '../data/dummyProducts';
 
 function Badge({ label }: { label: string }) {
   const colors: Record<string, string> = {
@@ -440,10 +441,8 @@ console.table(response.products);
           setAllProducts(normalizedProducts);
 
         } else {
-
-          setAllProducts([]);
-
-          setError('No products found.');
+          setAllProducts(dummyProducts);
+          setError('');
 
         }
 
@@ -453,11 +452,8 @@ console.table(response.products);
           'Products error:',
           error
         );
-
-        setError(
-          error.response?.data?.message ||
-            'Failed to load products.'
-        );
+        setAllProducts(dummyProducts);
+        setError('');
 
       } finally {
 

@@ -1,0 +1,14 @@
+[1mdiff --git a/vercel.json b/vercel.json[m
+[1mindex 1c2d0ee..63cb7a5 100644[m
+[1m--- a/vercel.json[m
+[1m+++ b/vercel.json[m
+[36m@@ -1,5 +1,9 @@[m
+ {[m
+   "rewrites": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "source": "/sitemap.xml",[m
+[32m+[m[32m      "destination": "https://ecom-backend-main-ten.vercel.app/api/sitemap.xml"[m
+[32m+[m[32m    },[m
+     {[m
+       "source": "/(.*)",[m
+       "destination": "/"[m
